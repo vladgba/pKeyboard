@@ -14,12 +14,12 @@ val appVersionName: String by extra
 
 android {
     namespace = "x.vladgba.keyboard.voice"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "x.vladgba.keyboard.voice"
         minSdk = 21
-        targetSdk = 35
+        targetSdk = 36
         // android-common names apps after the root project; the add-on has its own label.
         resValue("string", "app_name", "pKeyboard Voice")
     }

@@ -36,7 +36,7 @@ def commonDir = root.file(root.findProperty('android.common.dir') ?: '../android
 def unquote = { v -> v?.toString()?.trim()?.replaceAll(/^"(.*)"$/, '$1') }
 
 def findSigning = {
-    def f = root.file('keystore.properties')
+    def f = root.file(root.findProperty('android.common.signingFile') ?: 'keystore.properties')
     if (f.exists()) {
         def p = new Properties()
         f.withInputStream { p.load(it) }

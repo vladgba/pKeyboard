@@ -11,12 +11,12 @@ val appVersionName: String by extra
 
 android {
     namespace = "x.vladgba.keyboard"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "x.vladgba.keyboard"
         minSdk = 21
-        targetSdk = 35
+        targetSdk = 36
         testInstrumentationRunner = "x.vladgba.keyboard.core.KeyboardDeviceTests"
         resValue("string", "version", appVersionName)
         // Package of the pKeyboard Voice add-on (module :voice) that matches this build type.

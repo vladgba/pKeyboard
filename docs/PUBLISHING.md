@@ -1,6 +1,6 @@
 # pKeyboard publishing
 
-Source review: 2026-11-16. Files relocated into this project on 2026-11-17. This is documentation, not a signed or uploaded release.
+Prepared for Play submission; this repository does not establish that a release has been uploaded or approved.
 
 ## Files
 
@@ -19,13 +19,24 @@ Copy the contents of `docs/site/` to the app’s directory on your Markdown site
 
 ## Existing assets
 
-- `app/src/main/ic_launcher-playstore.png`
+- `store/icon.png`: 512 by 512 RGBA Play icon derived from `app/src/main/ic_launcher-playstore.png`.
+- `docs/feature-graphic.png`: 1024 by 500 Play feature graphic; editable source is `docs/feature-graphic.svg`.
+- `Screenshot.png`: existing illustrative keyboard image for README, not a verified release screenshot.
+- `store/en-US/phoneScreenshots/`: two draft screenshots captured from the debug build on a virtual display. Compare with the tested signed release before uploading.
 
 Retain originals at these paths. Confirm dimensions and format against `store/assets.md`; launcher XML and a PNG alone do not prove store compliance. Screenshots must show the tested release.
 
 ## Release review
 
-Resolve the app-specific review items, verify actual network and SDK behavior, complete Data safety and age/content declarations, and build and test the chosen signed release AAB. No binary was built during documentation preparation.
+Both modules target Android 16 (API 36). Verify behavior on Android 16 and supported older devices, then resolve the items in `store/review.md`. Capture at least two genuine, privacy-safe screenshots from the tested release. Publish the privacy policy at a stable public URL and verify it is accessible without sign-in. Complete Data safety, content rating, target audience, contact details and any account-specific testing requirements in Play Console.
+
+Create a signed keyboard bundle using the upload key registered for this Play app. The optional voice add-on is a separate application and must be signed with the same app-signing certificate as the keyboard for their signature permission to work. When using Play App Signing, check the app-signing certificates for both listings; matching upload keys alone is not sufficient. The sample below uses the configured local key properties; never commit that file or its contents:
+
+```bash
+pocket-lock run build -- bash gradlew :app:bundleRelease :voice:bundleRelease -Pandroid.common.signingFile=/sdcard/keys/keystore.properties --offline
+```
+
+Find the bundles under `app/build/outputs/bundle/release/` and `voice/build/outputs/bundle/release/`. Verify the upload certificate, version code and final merged manifests before submitting. If no release signing configuration is provided, the shared build script can fall back to a debug key; do not upload a debug-signed or unsigned bundle. For a build without signing, pass `-Pandroid.common.unsigned=true` instead and sign it separately. The voice add-on requires its own Play listing and policy declarations if it is published separately.
 
 ## Validate publication files
 

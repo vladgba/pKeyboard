@@ -9,7 +9,7 @@
       "module": "app",
       "package": "x.vladgba.keyboard",
       "min_sdk": "21",
-      "target_sdk": "35",
+      "target_sdk": "36",
       "version_name": "1.0.0",
       "version_code": null,
       "version_source": "version.properties",
@@ -51,10 +51,10 @@
         "speech_translation": []
       },
       "review_items": [
-        "Target SDK 35: below the current phone-app submission minimum of API 36, effective August 31, 2026 (extension ended November 1, 2026). See the official target API reference. Do not change a deliberate runtime target without redesign.",
+        "Target SDK 36: verify Android 16 behavior on a physical device before publishing.",
         "Owner must confirm developer identity/contact, production support and privacy URLs, countries, pricing, ads, target age and content rating.",
         "Audit runtime traffic, dependencies and final merged release manifest before signing off Data safety. Source manifest alone is not a complete data audit.",
-        "Create a signed release AAB, test the release on a device and complete the Play Console testing/review requirements applicable to this account. No release binary was built by this documentation task."
+        "Create a signed release AAB, test the release on a device and complete the Play Console testing/review requirements applicable to this account. Verify the signed release bundle and upload certificate before submission."
       ],
       "publication_files": {
         "store": "store",

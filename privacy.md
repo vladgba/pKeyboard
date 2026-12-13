@@ -7,9 +7,9 @@
 ## Summary
 
 - pKeyboard has **no internet and no microphone permission**, so the keyboard itself cannot record you or send anything off your phone.
-- Voice typing is a separate, optional add-on (**pKeyboard Voice**). Only if you install it does voice input become available; it alone holds the microphone and internet permissions.
+- Integrated voice typing is provided by the optional **pKeyboard Voice** add-on, which has microphone and internet permissions. Without it, pKeyboard can switch to another available voice keyboard.
 - The developer **receives no data** from the app: no analytics, no crash reports, no ads, no accounts, no third-party libraries.
-- Everything pKeyboard stores stays **on your phone**, inside the app's private storage.
+- Keyboard data is stored in the app’s private storage. Android device backup, if enabled, and exports you choose to create can copy it elsewhere.
 
 The sections below explain what is stored locally, and the few cases where *other* software (Android, Google Play, your speech recognition service) may handle data under its own policy.
 
@@ -25,7 +25,7 @@ When word learning is enabled, pKeyboard saves learned words and their frequenci
 
 When clipboard history is enabled, the keyboard reads the system clipboard. Clips marked sensitive by the source app are skipped. Recent entries remain in memory, up to 25 entries, and normally expire after 15 minutes (configurable). Pinned entries are saved in the app’s files until you unpin or delete them; pinned entries are included in app backups. Avoid pinning sensitive text. Text passes through the keyboard to the app you are typing in, the same as with any keyboard.
 
-Uninstalling the app, or clearing its data in Android settings, deletes all of this.
+Uninstalling the app, or clearing its data in Android settings, deletes the app’s local copy. It does not delete exported files or device backups.
 
 ## Permissions
 

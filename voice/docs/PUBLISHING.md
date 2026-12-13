@@ -25,7 +25,7 @@ Retain originals at these paths. Confirm dimensions and format against `store/as
 
 ## Release review
 
-Resolve the app-specific review items, verify actual network and SDK behavior, complete Data safety and age/content declarations, and build and test the chosen signed release AAB. No binary was built during documentation preparation.
+Resolve the app-specific review items, verify actual network and SDK behavior, complete Data safety and age/content declarations, and build and test the chosen signed release AAB. Verify the signed release bundle and upload certificate before submission.
 
 ## Validate publication files
 

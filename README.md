@@ -1,6 +1,20 @@
 # pKeyboard
 
-A customizable, lightweight keyboard for Android. Every key can do something on tap, swipe, hold or circle, layouts and color themes are plain text files you can edit on the phone, and it learns your words without sending anything anywhere.
+Make your keyboard your own. pKeyboard is a lightweight, open-source Android keyboard with editable layouts, customizable gestures and local word suggestions. The keyboard itself needs neither internet nor microphone permission.
+
+<p align="center">
+  <img src="docs/feature-graphic.png" alt="pKeyboard — your keys, your way" width="900">
+</p>
+
+<p align="center">
+  <img src="app/src/main/ic_launcher-playstore.png" alt="pKeyboard logo" width="112">
+</p>
+
+<p align="center">
+  <img src="Screenshot.png" alt="Example pKeyboard layout with gesture hints" width="900">
+</p>
+
+The image above illustrates a keyboard layout; the appearance depends on the selected layout and theme.
 
 ## Features
 
@@ -44,10 +58,10 @@ The add-on has no screen of its own. Only apps signed with the same key as pKeyb
 Requires Android 5.0+ (API 21). Built with Kotlin on the plain Android framework, without libraries.
 
 ```bash
-./gradlew assembleRelease
+bash gradlew :app:bundleRelease
 ```
 
-The keyboard APK is written to `app/build/outputs/apk/release/`, the add-on to `voice/build/outputs/apk/release/`. Both must be signed with the same key. `./gradlew :app:check` also runs the layout, dictionary and keyboard-logic checks.
+The keyboard Android App Bundle is written to `app/build/outputs/bundle/release/`. For release signing, testing, Play Console declarations and the optional voice add-on, see the [publishing guide](docs/PUBLISHING.md). Both installed apps must use the same app-signing certificate for the add-on to work. Run `bash gradlew :app:check` for the layout, dictionary and keyboard-logic checks.
 
 ## License
 

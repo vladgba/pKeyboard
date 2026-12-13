@@ -1,5 +1,14 @@
-Edit layouts and themes, assign key gestures, use local word suggestions and manage clipboard entries.
+Make your keyboard your own with pKeyboard: a customizable Android keyboard with editable layouts, gestures and local suggestions.
 
-Customize keyboard layouts, gestures, suggestions and text tools.
+TYPE YOUR WAY
+Create or edit layouts and themes on your phone. Assign actions to keys for taps, swipes and holds, and choose from built-in layouts.
 
-Requires Android API 21 or later.
+TOOLS WITHIN REACH
+Use word suggestions, text expansion, cursor controls, clipboard history, macros and a configurable number row. Back up and restore your keyboard setup.
+
+PRIVACY BY DESIGN
+The keyboard itself requests neither internet nor microphone permission. Learned words and keyboard settings are stored locally; exports, Android backup and optional voice services are described in the privacy policy.
+
+Voice input is available through the separately installed pKeyboard Voice add-on or another compatible voice keyboard. The add-on has its own microphone and internet permissions.
+
+Requires Android 5.0 or later.

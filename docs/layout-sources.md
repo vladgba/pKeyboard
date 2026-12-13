@@ -6,4 +6,6 @@ The public reference index is [Microsoft's published keyboard arrangements](http
 
 Arabic includes ذ on ض hold/swipe and أ/إ/آ on ا; lam-alef inserts two standard letters rather than a presentation-form glyph. Hebrew includes final letter forms. Latin/Greek accents that normally share physical keys are available through hold/swipe. Swedish and Finnish use their shared letter arrangement with separate speech-language metadata. Turkish dotted/dotless I uses Turkish casing.
 
-The library is off by default. Enable Expanded language layouts in Settings, then add desired layouts from Built-in layouts. Disabling the library excludes those entries from normal layout selection and returns the keyboard to an available basic layout without deleting custom files.
+The expanded library is available by default. Add desired layouts from Built-in layouts; existing users who disabled Expanded language layouts can re-enable it in Settings. Disabling the library excludes those entries from normal layout selection and returns the keyboard to an available basic layout without deleting custom files.
+
+The mobile-style variants are adaptations of the existing pKeyboard layouts inspired by common Gboard key presentation. They are not imported Gboard assets and do not claim identical gesture or locale behavior.

@@ -10,7 +10,7 @@ Typed words may be learned locally; pinned clipboard entries, layouts, macros an
 
 For each data type below, decide whether data leaves the device, whether it is collected/shared under Google’s definitions and exemptions, whether processing is ephemeral, its purpose, whether it is required, its encryption in transit, retention, and deletion process. User-initiated transfers, service providers and local processing require classification under the official guidance; an Internet permission alone does not settle the answers.
 
-Typed words may be learned locally; pinned clipboard entries, layouts, macros and settings are stored. Optional voice input uses a separate add-on.
+
 
 Review account creation and deletion requirements if accounts can be created. Local app-data deletion does not delete provider accounts, recipient copies, exported files or cloud backups. Do not claim encrypted transport or zero collection until the final release and all SDKs have been checked.
 

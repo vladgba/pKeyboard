@@ -376,10 +376,12 @@ class EditInterface(private val c: Keyboard, private val onChange: () -> Unit) {
         btn ?: return
         fun label() {
             val k = key()
+            val text = k.params[KEY_TEXT] as? String
             val macro = k.params[KEY_MACRO] as? String
             val combo = (k.params[KEY_COMBO] as? String)?.let { Combos.parse(it, requireModifier = false) }
             btn.text = when {
                 (k.params[KEY_VOICE] as? String)?.trim() == "1" -> ctx.getString(R.string.ui_tap_voice)
+                !text.isNullOrEmpty() -> ctx.getString(R.string.ui_tap_text, text)
                 !macro.isNullOrBlank() -> ctx.getString(R.string.ui_tap_macro, macro)
                 combo != null -> ctx.getString(R.string.ui_tap_combo, combo.describe())
                 else -> ctx.getString(R.string.ui_tap_default)
@@ -389,25 +391,37 @@ class EditInterface(private val c: Keyboard, private val onChange: () -> Unit) {
         btn.setOnClickListener {
             val items = listOf(
                 ctx.getString(R.string.ui_tap_opt_default),
+                ctx.getString(R.string.ui_tap_opt_text),
                 ctx.getString(R.string.ui_tap_opt_combo),
                 ctx.getString(R.string.ui_tap_opt_macro),
                 ctx.getString(R.string.ui_tap_opt_voice),
             )
             val current = when {
-                key().params.containsKey(KEY_VOICE) -> 3
-                key().params.containsKey(KEY_MACRO) -> 2
-                key().params.containsKey(KEY_COMBO) -> 1
+                key().params.containsKey(KEY_VOICE) -> 4
+                key().params.containsKey(KEY_MACRO) -> 3
+                key().params.containsKey(KEY_COMBO) -> 2
+                key().params.containsKey(KEY_TEXT) -> 1
                 else -> 0
             }
             Ask.choice(ctx, ctx.getString(R.string.ui_tap_action), items, current) { which ->
-                if (which != 3) key().params.remove(KEY_VOICE)
+                if (which != 4) key().params.remove(KEY_VOICE)
                 when (which) {
                     0 -> {
+                        key().params.remove(KEY_TEXT)
                         key().params.remove(KEY_COMBO)
                         key().params.remove(KEY_MACRO)
                         label()
                     }
-                    3 -> {
+                    1 -> prompt(ctx.getString(R.string.enter_text), key().params[KEY_TEXT] as? String ?: "") { value ->
+                        key().params.remove(KEY_COMBO)
+                        key().params.remove(KEY_MACRO)
+                        setOrRemove(key(), KEY_TEXT, value)
+                        if (value.isNotEmpty() && key().str(KEY_KEY).isEmpty()) key()[KEY_KEY] = value
+                        label()
+                        c.invalidate()
+                    }
+                    4 -> {
+                        key().params.remove(KEY_TEXT)
                         key().params.remove(KEY_COMBO)
                         key().params.remove(KEY_MACRO)
                         key()[KEY_VOICE] = "1"
@@ -415,14 +429,16 @@ class EditInterface(private val c: Keyboard, private val onChange: () -> Unit) {
                         label()
                         c.invalidate()
                     }
-                    1 -> ComboBuilder.show(ctx, key().params[KEY_COMBO] as? String ?: "") { combo ->
+                    2 -> ComboBuilder.show(ctx, key().params[KEY_COMBO] as? String ?: "") { combo ->
+                        key().params.remove(KEY_TEXT)
                         key().params.remove(KEY_MACRO)
                         key()[KEY_COMBO] = combo.spec()
                         if (key().str(KEY_KEY).isEmpty()) key()[KEY_KEY] = combo.describe()
                         label()
                         c.invalidate()
                     }
-                    2 -> ActionPrompt.pickMacro(ctx) { name ->
+                    3 -> ActionPrompt.pickMacro(ctx) { name ->
+                        key().params.remove(KEY_TEXT)
                         key().params.remove(KEY_COMBO)
                         key().params.remove(KEY_VOICE)
                         key()[KEY_MACRO] = name

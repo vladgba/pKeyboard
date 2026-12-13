@@ -41,7 +41,6 @@ internal object BuiltIns {
         Item("gboardStyle_uk", R.string.bi_mobile_uk, R.string.bi_language_mobile),
         Item("ru", R.string.bi_ru, R.string.bi_ru_d),
         Item("gboardStyle_ru", R.string.bi_mobile_ru, R.string.bi_language_mobile),
-        Item("ruExt", R.string.bi_ru_ext, R.string.bi_ru_ext_d),
         Item("be", R.string.bi_be, R.string.bi_be_d),
         Item("bg", R.string.bi_bg, R.string.bi_bg_d),
         Item("dvorak", R.string.bi_dvorak, R.string.bi_dvorak_d),

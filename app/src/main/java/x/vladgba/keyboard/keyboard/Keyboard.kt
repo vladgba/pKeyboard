@@ -210,10 +210,13 @@ class Keyboard(val ctx: Context, val ime: KeybWrapper?, private val connectionOv
 
         if (Settings.bool(SETTING_AUTO_NUM_LAYOUT, true)) {
             val numeric = keybType in setOf(KeybType.NUMBER, KeybType.PHONE, KeybType.DATETIME, KeybType.DATE, KeybType.TIME)
-            if (numeric && PFile(ctx, NUM_FILENAME).exists()) {
-                if (currentLayoutName != NUM_FILENAME) autoNumSwitched = true
-                currentLayoutName = NUM_FILENAME
-            } else if (!numeric && autoNumSwitched) {
+            // Number fields use the calculator-style pad; phone and date/time retain the
+            // symbols layout, which contains keys such as # and : that those fields need.
+            val numericLayout = if (keybType == KeybType.NUMBER) "\$numpad" else NUM_FILENAME
+            if (numeric) {
+                if (currentLayoutName != numericLayout) autoNumSwitched = true
+                currentLayoutName = numericLayout
+            } else if (autoNumSwitched) {
                 autoNumSwitched = false
                 currentLayoutName = lastTextLayout
             }
@@ -1300,10 +1303,11 @@ class Keyboard(val ctx: Context, val ime: KeybWrapper?, private val connectionOv
         Settings.loadVars(ctx)
         if (!pickLayout(currentLayoutName)) {
             // Missing or broken layout: fall back instead of showing an empty keyboard.
-            val fallback = Settings.str(SETTING_DEF_LAYOUT).takeIf { it != currentLayoutName && it.isNotBlank() }
-                ?: Bootstrap.textLayouts(ctx).firstOrNull { it != currentLayoutName }
             val broken = currentLayoutName
-            if (fallback != null && pickLayout(fallback)) currentLayoutName = fallback
+            val fallback = (listOf(Settings.str(SETTING_DEF_LAYOUT)) + Bootstrap.textLayouts(ctx))
+                .distinct()
+                .firstOrNull { it.isNotBlank() && it != broken && pickLayout(it) }
+            if (fallback != null) currentLayoutName = fallback
             else {
                 Bootstrap.ensureInstalled(ctx)
                 PFile.install(ctx, DEFAULT_LAYOUT_ASSET)
@@ -1334,7 +1338,10 @@ class Keyboard(val ctx: Context, val ime: KeybWrapper?, private val connectionOv
         }
         val cached = loaded[name]
         val file = PFile(ctx, name)
-        if (!file.exists()) PFile.install(ctx, name)
+        // A deleted typing layout must stay deleted, even if it was previously active.
+        // Built-in utility layouts may still be restored when requested.
+        if (!file.exists() && !Bootstrap.isTextLayout(name)) PFile.install(ctx, name)
+        if (!file.exists()) return false
         if (cached != null && cached.lastModified == file.lastModified()) {
             currentLayout = cached
             return true

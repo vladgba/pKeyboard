@@ -724,6 +724,8 @@ class Key(private val c: Keyboard, var row: Row, var x: Int, var y: Int, opts: F
             isMeta && c.isMetaLocked(this) -> c.color(COLOR_KEY_PRESSED_MOD_BACKGROUND, this)
             isMeta && c.isMetaActive(this) -> c.color(COLOR_KEY_BACKGROUND_META, this)
             pressed || bool(KEY_SELECTED) -> c.color(COLOR_KEY_PRESSED_BACKGROUND, this)
+            str(KEY_VISUAL_ROLE) == "action" -> c.color(COLOR_KEY_PRESSED_MOD_BACKGROUND, this)
+            str(KEY_VISUAL_ROLE) == "function" -> c.color(COLOR_KEY_BACKGROUND_META, this)
             else -> c.color(COLOR_KEY_BACKGROUND, this)
         }
         val body = RectF(x + lpad + padding, y + tpad + padding, x + rpad + width - padding, y + bpad + height - padding)

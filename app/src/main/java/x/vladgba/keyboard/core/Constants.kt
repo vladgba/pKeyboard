@@ -144,6 +144,8 @@ internal const val KEY_COMBO = "combo"
 internal const val KEY_MACRO = "macro"
 /** Marks a key as the current one in a group (e.g. the open emoji category tab). */
 internal const val KEY_SELECTED = "selected"
+/** Optional visual role for a key: "function" or "action". */
+internal const val KEY_VISUAL_ROLE = "visualRole"
 
 //Mode
 internal const val KEY_MODE = "mode"

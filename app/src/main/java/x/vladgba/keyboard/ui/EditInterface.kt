@@ -391,20 +391,20 @@ class EditInterface(private val c: Keyboard, private val onChange: () -> Unit) {
         btn.setOnClickListener {
             val items = listOf(
                 ctx.getString(R.string.ui_tap_opt_default),
-                ctx.getString(R.string.ui_tap_opt_text),
                 ctx.getString(R.string.ui_tap_opt_combo),
                 ctx.getString(R.string.ui_tap_opt_macro),
                 ctx.getString(R.string.ui_tap_opt_voice),
+                ctx.getString(R.string.ui_tap_opt_text),
             )
             val current = when {
-                key().params.containsKey(KEY_VOICE) -> 4
-                key().params.containsKey(KEY_MACRO) -> 3
-                key().params.containsKey(KEY_COMBO) -> 2
-                key().params.containsKey(KEY_TEXT) -> 1
+                key().params.containsKey(KEY_COMBO) -> 1
+                key().params.containsKey(KEY_MACRO) -> 2
+                key().params.containsKey(KEY_VOICE) -> 3
+                key().params.containsKey(KEY_TEXT) -> 4
                 else -> 0
             }
             Ask.choice(ctx, ctx.getString(R.string.ui_tap_action), items, current) { which ->
-                if (which != 4) key().params.remove(KEY_VOICE)
+                if (which != 3) key().params.remove(KEY_VOICE)
                 when (which) {
                     0 -> {
                         key().params.remove(KEY_TEXT)
@@ -412,15 +412,24 @@ class EditInterface(private val c: Keyboard, private val onChange: () -> Unit) {
                         key().params.remove(KEY_MACRO)
                         label()
                     }
-                    1 -> prompt(ctx.getString(R.string.enter_text), key().params[KEY_TEXT] as? String ?: "") { value ->
-                        key().params.remove(KEY_COMBO)
+                    1 -> ComboBuilder.show(ctx, key().params[KEY_COMBO] as? String ?: "") { combo ->
+                        key().params.remove(KEY_TEXT)
                         key().params.remove(KEY_MACRO)
-                        setOrRemove(key(), KEY_TEXT, value)
-                        if (value.isNotEmpty() && key().str(KEY_KEY).isEmpty()) key()[KEY_KEY] = value
+                        key()[KEY_COMBO] = combo.spec()
+                        if (key().str(KEY_KEY).isEmpty()) key()[KEY_KEY] = combo.describe()
                         label()
                         c.invalidate()
                     }
-                    4 -> {
+                    2 -> ActionPrompt.pickMacro(ctx) { name ->
+                        key().params.remove(KEY_TEXT)
+                        key().params.remove(KEY_COMBO)
+                        key().params.remove(KEY_VOICE)
+                        key()[KEY_MACRO] = name
+                        if (key().str(KEY_KEY).isEmpty()) key()[KEY_KEY] = name
+                        label()
+                        c.invalidate()
+                    }
+                    3 -> {
                         key().params.remove(KEY_TEXT)
                         key().params.remove(KEY_COMBO)
                         key().params.remove(KEY_MACRO)
@@ -429,20 +438,11 @@ class EditInterface(private val c: Keyboard, private val onChange: () -> Unit) {
                         label()
                         c.invalidate()
                     }
-                    2 -> ComboBuilder.show(ctx, key().params[KEY_COMBO] as? String ?: "") { combo ->
-                        key().params.remove(KEY_TEXT)
-                        key().params.remove(KEY_MACRO)
-                        key()[KEY_COMBO] = combo.spec()
-                        if (key().str(KEY_KEY).isEmpty()) key()[KEY_KEY] = combo.describe()
-                        label()
-                        c.invalidate()
-                    }
-                    3 -> ActionPrompt.pickMacro(ctx) { name ->
-                        key().params.remove(KEY_TEXT)
+                    4 -> prompt(ctx.getString(R.string.enter_text), key().params[KEY_TEXT] as? String ?: "") { value ->
                         key().params.remove(KEY_COMBO)
-                        key().params.remove(KEY_VOICE)
-                        key()[KEY_MACRO] = name
-                        if (key().str(KEY_KEY).isEmpty()) key()[KEY_KEY] = name
+                        key().params.remove(KEY_MACRO)
+                        setOrRemove(key(), KEY_TEXT, value)
+                        if (value.isNotEmpty() && key().str(KEY_KEY).isEmpty()) key()[KEY_KEY] = value
                         label()
                         c.invalidate()
                     }

@@ -69,6 +69,18 @@ abstract class LocalizedActivity : Activity() {
         return true
     }
 
+    /** Keep unsaved-change prompts on system Back with Android 13 predictive navigation. */
+    protected fun registerEditorBack() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT
+            ) {
+                @Suppress("DEPRECATION")
+                onBackPressed()
+            }
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         AppLocale.recreateIfStale(this, localeVersion)

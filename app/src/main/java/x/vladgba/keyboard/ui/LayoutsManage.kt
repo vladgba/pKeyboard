@@ -129,8 +129,12 @@ class LayoutsManage : LocalizedActivity() {
                 textSize = 12f
                 setOnClickListener { edit(name) }
             })
-            actions.addView(android.widget.Space(context), LinearLayout.LayoutParams(0, 1, 1f))
-            fun icon(res: Int, desc: Int, onClick: () -> Unit) = actions.addView(ImageButton(context).apply {
+            addView(actions)
+            val fileActions = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.END or Gravity.CENTER_VERTICAL
+            }
+            fun icon(res: Int, desc: Int, onClick: () -> Unit) = fileActions.addView(ImageButton(context).apply {
                 setImageResource(res)
                 contentDescription = getString(desc)
                 background = null
@@ -149,11 +153,11 @@ class LayoutsManage : LocalizedActivity() {
                     return@icon
                 }
                 confirm(this@LayoutsManage, R.string.delete_file_title, R.string.delete_file_confirmation, R.string.delete) {
-                    PFile(this@LayoutsManage, name).delete()
-                    render()
+                    if (PFile(this@LayoutsManage, name).delete()) render()
+                    else Toast.makeText(this@LayoutsManage, R.string.file_save_fail, Toast.LENGTH_LONG).show()
                 }
             }
-            addView(actions)
+            addView(fileActions)
         }
     }
 

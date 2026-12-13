@@ -380,6 +380,10 @@ class VoiceInput(private val kb: Keyboard) {
         /** Speech language for the bundled layouts. */
         val LAYOUT_LANGS = mapOf(
             "en" to "en-US", "enExt" to "en-US", "dvorak" to "en-US", "colemak" to "en-US", "code" to "en-US",
+            "gboardStyle_en" to "en-US", "gboardStyle_de" to "de-DE", "gboardStyle_fr" to "fr-FR",
+            "gboardStyle_es" to "es-ES", "gboardStyle_pl" to "pl-PL", "gboardStyle_ro" to "ro-RO",
+            "gboardStyle_it" to "it-IT", "gboardStyle_pt" to "pt-PT", "gboardStyle_tr" to "tr-TR",
+            "gboardStyle_uk" to "uk-UA", "gboardStyle_ru" to "ru-RU",
             "uk" to "uk-UA", "ru" to "ru-RU", "ruExt" to "ru-RU", "be" to "be-BY", "bg" to "bg-BG",
             "de" to "de-DE", "fr" to "fr-FR", "es" to "es-ES", "pl" to "pl-PL", "ro" to "ro-RO",
             "ar" to "ar-SA", "he" to "he-IL", "el" to "el-GR", "tr" to "tr-TR", "it" to "it-IT", "pt" to "pt-PT",

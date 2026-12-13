@@ -13,11 +13,13 @@ import android.os.Bundle
 import android.provider.Settings
 import android.text.InputType
 import android.view.Menu
+import android.view.Gravity
 import android.view.MenuItem
 import android.view.View
 import android.view.Window
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import x.vladgba.keyboard.R
@@ -46,11 +48,29 @@ class MainActivity : LocalizedActivity() {
     private fun build() {
         page.add(TextView(this).apply {
             text = getString(R.string.welcome_to_keyb)
-            textSize = 24f
-            setTypeface(typeface, Typeface.BOLD)
-            setPadding(dp(4), dp(16), dp(4), dp(4))
+            textSize = 28f
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            setPadding(dp(4), dp(24), dp(4), dp(12))
         })
-        page.note(getString(R.string.ui_home_tagline))
+
+        page.header(getString(R.string.ui_home_customize))
+        page.row(getString(R.string.ui_language), getString(R.string.ui_language_sub)) { LanguagePicker.show(this) }
+            .also { row ->
+                row.end.addView(TextView(this).apply { text = LanguagePicker.currentName(this@MainActivity); textSize = 15f; setTextColor(COLOR_ACCENT) })
+                addHomeIcon(row, ImageView(this).apply {
+                    setImageResource(R.drawable.ic_home_language)
+                    setColorFilter(COLOR_SECONDARY_TEXT)
+                    setPadding(dp(12), dp(12), dp(12), dp(12))
+                })
+            }
+        nav(R.string.settings, R.string.ui_home_settings_sub) { open(SettingsActivity::class.java) }
+        nav(R.string.ui_home_layouts, R.string.ui_home_layouts_sub) { open(LayoutsManage::class.java) }
+        nav(R.string.themes, R.string.ui_home_themes_sub) { open(ThemeManage::class.java) }
+        nav(R.string.ui_macros, R.string.ui_home_macros_sub) { open(MacrosActivity::class.java) }
+        nav(R.string.dictionary, R.string.ui_set_dict_sub) {
+            startActivity(Intent(this, DictionaryActivity::class.java))
+        }
+        nav(R.string.words_title, R.string.words_home_sub) { open(WordsActivity::class.java) }
 
         page.header(getString(R.string.ui_home_setup))
         page.card {
@@ -69,22 +89,12 @@ class MainActivity : LocalizedActivity() {
             })
             addView(EditText(context).apply {
                 hint = getString(R.string.you_can_test)
-                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-                minLines = 2
+                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                setSingleLine(true)
+                minHeight = dp(48)
             }, LinearLayout.LayoutParams(-1, -2))
         }
 
-        page.header(getString(R.string.ui_home_customize))
-        page.row(getString(R.string.ui_language), getString(R.string.ui_language_sub)) { LanguagePicker.show(this) }
-            .also { it.end.addView(TextView(this).apply { text = LanguagePicker.currentName(this@MainActivity); textSize = 15f; setTextColor(COLOR_ACCENT) }) }
-        nav(R.string.settings, R.string.ui_home_settings_sub) { open(SettingsActivity::class.java) }
-        nav(R.string.ui_home_layouts, R.string.ui_home_layouts_sub) { open(LayoutsManage::class.java) }
-        nav(R.string.themes, R.string.ui_home_themes_sub) { open(ThemeManage::class.java) }
-        nav(R.string.ui_macros, R.string.ui_home_macros_sub) { open(MacrosActivity::class.java) }
-        nav(R.string.dictionary, R.string.ui_set_dict_sub) {
-            startActivity(Intent(this, DictionaryActivity::class.java))
-        }
-        nav(R.string.words_title, R.string.words_home_sub) { open(WordsActivity::class.java) }
 
         page.header(getString(R.string.ui_home_tools))
         nav(R.string.bk_title, R.string.bk_sub) { open(BackupActivity::class.java) }
@@ -107,7 +117,38 @@ class MainActivity : LocalizedActivity() {
     }
 
     private fun nav(title: Int, sub: Int, onClick: () -> Unit) = page.row(getString(title), getString(sub), onClick)
-        .also { it.end.addView(TextView(this).apply { text = "›"; textSize = 24f; setTextColor(COLOR_SECONDARY_TEXT) }) }
+        .also { row ->
+            val icon = if (title == R.string.themes) ImageView(this).apply {
+                setImageResource(R.drawable.ic_home_palette)
+                setColorFilter(COLOR_SECONDARY_TEXT)
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+            } else TextView(this).apply {
+                text = when (title) {
+                    R.string.settings -> "⚙"
+                    R.string.ui_home_layouts -> "⌨"
+                    R.string.ui_macros -> "⌘"
+                    R.string.dictionary, R.string.words_title -> "▤"
+                    R.string.bk_title -> "☁"
+                    R.string.ui_key_tester -> "⌨"
+                    R.string.ft_title -> "✎"
+                    R.string.ts_title -> "▥"
+                    R.string.ui_keycodes_title -> "#"
+                    R.string.ui_guide -> "?"
+                    else -> "•"
+                }
+                textSize = 23f
+                gravity = Gravity.CENTER
+                setTextColor(COLOR_SECONDARY_TEXT)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+            addHomeIcon(row, icon)
+        }
+
+    private fun addHomeIcon(row: Row, icon: View) {
+        icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        row.addView(icon, 0, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(16) })
+        row.minimumHeight = dp(72)
+    }
 
     private fun open(cls: Class<*>) = startActivity(Intent(this, cls))
 

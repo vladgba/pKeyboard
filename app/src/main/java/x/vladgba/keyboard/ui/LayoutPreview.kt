@@ -89,7 +89,11 @@ internal class LayoutPreview(ctx: Context, private val rowHeightDp: Int = 26) : 
         val body = RectF(r.left + inset, r.top + inset, r.right - inset, r.bottom - inset)
         p.color = color(COLOR_KEY_BORDER)
         c.drawRoundRect(RectF(body.left, body.top, body.right, body.bottom + inset), radius, radius, p)
-        p.color = color(if ((k.params[KEY_MODE] as? String) == KEY_MODE_META) COLOR_KEY_BACKGROUND_META else COLOR_KEY_BACKGROUND)
+        p.color = color(when (k.params[KEY_VISUAL_ROLE] as? String) {
+            "action" -> COLOR_KEY_PRESSED_MOD_BACKGROUND
+            "function" -> COLOR_KEY_BACKGROUND_META
+            else -> if ((k.params[KEY_MODE] as? String) == KEY_MODE_META) COLOR_KEY_BACKGROUND_META else COLOR_KEY_BACKGROUND
+        })
         c.drawRoundRect(body, radius, radius, p)
 
         // top-right swipe hint (position 2), like the number row hints on letter keys

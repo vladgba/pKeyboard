@@ -22,6 +22,7 @@ class LayoutEditor : LocalizedActivity() {
 
     public override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        registerEditorBack()
         name = intent.getStringExtra("name") ?: return finish()
         if (name == SETTINGS_FILENAME) {
             startActivity(Intent(this, RawEditor::class.java).putExtra("name", name))
@@ -66,6 +67,7 @@ class LayoutEditor : LocalizedActivity() {
         kb.invalidate()
     }
 
+    @android.annotation.SuppressLint("GestureBackNavigation")
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         if (!dirty) return finish()

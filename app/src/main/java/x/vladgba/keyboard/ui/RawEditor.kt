@@ -71,6 +71,7 @@ class RawEditor : LocalizedActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        registerEditorBack()
         name = intent.getStringExtra("name") ?: return finish()
         val base = intent.getStringExtra("base") ?: ""
         ext = intent.getStringExtra("ext") ?: LAYOUT_EXT
@@ -749,6 +750,7 @@ class RawEditor : LocalizedActivity() {
         else Toast.makeText(this, getString(R.string.parse_warnings, problems.size, getString(R.string.re_line, problems[0].line + 1, problems[0].msg)), Toast.LENGTH_LONG).show()
     }
 
+    @android.annotation.SuppressLint("GestureBackNavigation")
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         if (findBar.visibility == View.VISIBLE) return showFind(false)

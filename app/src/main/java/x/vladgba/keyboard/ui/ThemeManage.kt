@@ -69,11 +69,14 @@ class ThemeManage : LocalizedActivity() {
                     setImageResource(res)
                     contentDescription = getString(desc)
                     background = null
-                    setPadding(dp(8), dp(8), dp(8), dp(8))
+                    setPadding(dp(12), dp(12), dp(12), dp(12))
+                    minimumWidth = dp(48)
+                    minimumHeight = dp(48)
+                    if (res == R.drawable.ic_theme_day) setColorFilter(COLOR_SECONDARY_TEXT)
                     setOnClickListener { onClick() }
                 })
                 icon(android.R.drawable.ic_menu_edit, R.string.edit) { edit(name) }
-                icon(android.R.drawable.ic_menu_day, R.string.te_use_as) { useAs(name) }
+                icon(R.drawable.ic_theme_day, R.string.te_use_as) { useAs(name) }
                 icon(android.R.drawable.ic_menu_share, R.string.share) {
                     startActivity(Intent(this@ThemeManage, FileExport::class.java).putExtra("name", name).putExtra("ext", THEME_EXT))
                 }

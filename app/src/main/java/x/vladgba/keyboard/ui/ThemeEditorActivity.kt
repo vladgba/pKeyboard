@@ -38,6 +38,7 @@ class ThemeEditorActivity : LocalizedActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        registerEditorBack()
         name = intent.getStringExtra("name") ?: return finish()
         title = getString(R.string.theme_editing_title, name)
         actionBar?.setDisplayHomeAsUpEnabled(true)
@@ -304,6 +305,7 @@ class ThemeEditorActivity : LocalizedActivity() {
         return true
     }
 
+    @android.annotation.SuppressLint("GestureBackNavigation")
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() = leave()
 

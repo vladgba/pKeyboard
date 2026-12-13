@@ -156,8 +156,8 @@ class EditInterface(private val c: Keyboard, private val onChange: () -> Unit) {
     // ======================= key dialog =======================
 
     private fun showKeyDialog() {
-        val dialog = Dialog(ctx)
-        dialog.setContentView(R.layout.key_edit)
+        val dialog = AlertDialog.Builder(ctx).setView(R.layout.key_edit).create()
+        dialog.create()
         dialog.setOnDismissListener { changed() }
         hideAll(dialog)
 

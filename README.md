@@ -11,7 +11,7 @@ Make your keyboard your own. pKeyboard is a lightweight, open-source Android key
 </p>
 
 <p align="center">
-  <img src="store/en-US/phoneScreenshots/01-layouts.jpg" alt="Example pKeyboard layout with gesture hints" width="900">
+  <img src="docs/store/en-US/phoneScreenshots/01-layouts.jpg" alt="Example pKeyboard layout with gesture hints" width="900">
 </p>
 
 The image above illustrates a keyboard layout; the appearance depends on the selected layout and theme.

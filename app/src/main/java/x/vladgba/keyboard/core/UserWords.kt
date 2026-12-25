@@ -33,6 +33,8 @@ object UserWords {
     /** Lower-cased word → how it is written and how often. */
     private var words: TreeMap<String, Word>? = null
     private var dirty = false
+    private var bigrams: HashMap<String, HashMap<String, Int>>? = null
+    private var bigramsDirty = false
     private var index = WordIndex()
     private val worker = Executors.newSingleThreadExecutor { task ->
         Thread({
@@ -119,7 +121,10 @@ object UserWords {
     @Synchronized fun clear(ctx: Context) {
         mapOf(ctx).clear()
         index = WordIndex()
+        bigrams = HashMap()
+        bigramsDirty = false
         save(ctx)
+        saveBigrams(ctx)
     }
 
     /** Adds [list] (word to count); existing words keep the higher count. Returns how many were new. */
@@ -145,6 +150,55 @@ object UserWords {
     /** Writes pending learning to the file (called when the keyboard hides). */
     @Synchronized fun flush(ctx: Context) {
         if (dirty) save(ctx)
+        if (bigramsDirty) saveBigrams(ctx)
+    }
+
+    private fun bigramsOf(ctx: Context): HashMap<String, HashMap<String, Int>> =
+        bigrams ?: loadBigrams(ctx).also { bigrams = it }
+
+    /** Records that [next] followed [prev] so it can be suggested after [prev]. */
+    @Synchronized fun learnBigram(ctx: Context, prev: String, next: String) {
+        val p = prev.lowercase()
+        val n = next.lowercase()
+        if (!isLearnable(p) || !isLearnable(n)) return
+        val nexts = bigramsOf(ctx).getOrPut(p) { HashMap() }
+        nexts[n] = ((nexts[n] ?: 0) + 1).coerceAtMost(MAX_COUNT)
+        bigramsDirty = true
+    }
+
+    /** Returns up to [limit] most frequent words that followed [prev]. */
+    @Synchronized fun predictNext(ctx: Context, prev: String, limit: Int = 3): List<String> {
+        val nexts = bigramsOf(ctx)[prev.lowercase()] ?: return emptyList()
+        val known = mapOf(ctx)
+        return nexts.entries
+            .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
+            .take(limit)
+            .map { known[it.key]?.form ?: it.key }
+    }
+
+    private fun loadBigrams(ctx: Context): HashMap<String, HashMap<String, Int>> {
+        val m = HashMap<String, HashMap<String, Int>>()
+        for (line in PFile(ctx, "bigrams", LEARNED_EXT).read().lineSequence()) {
+            val parts = line.split('\t')
+            if (parts.size != 3) continue
+            val count = parts[2].toIntOrNull()?.coerceIn(1, MAX_COUNT) ?: continue
+            if (isValid(parts[0]) && isValid(parts[1])) {
+                m.getOrPut(parts[0]) { HashMap() }[parts[1]] = count
+            }
+        }
+        return m
+    }
+
+    private fun saveBigrams(ctx: Context) {
+        bigramsDirty = false
+        val data = buildString {
+            for ((prev, nexts) in bigrams ?: return) {
+                for ((next, count) in nexts) {
+                    append(prev).append('\t').append(next).append('\t').append(count).append('\n')
+                }
+            }
+        }
+        PFile(ctx, "bigrams", LEARNED_EXT).write(data)
     }
 
     /** A typed word worth learning: 2+ letters, no digits, at most [MAX_LEN] characters. */

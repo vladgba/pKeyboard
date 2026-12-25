@@ -723,6 +723,17 @@ class Keyboard(val ctx: Context, val ime: KeybWrapper?, private val connectionOv
         expandText(sep)
     }
 
+    /** Extracts the word immediately preceding [end] (skipping trailing whitespace). */
+    private fun previousWord(text: String, end: Int): String {
+        var j = end
+        while (j > 0 && text[j - 1].isWhitespace()) j--
+        if (j == end) return ""
+        var k = j
+        while (k > 0 && (isLetterOrMark(text[k - 1]) || text[k - 1] == '\'' || text[k - 1] == '’' || text[k - 1] == '-')) k--
+        if (k > 0 && text[k - 1].isLetterOrDigit()) return ""
+        return text.substring(k, j).trim('\'', '’', '-')
+    }
+
     /** Counts the word just before the cursor in the learned dictionary (see [UserWords]). */
     private fun learnLastWord() {
         if (isEditor || privateField || !Settings.bool(SETTING_LEARN_WORDS, true)) return
@@ -732,7 +743,11 @@ class Keyboard(val ctx: Context, val ime: KeybWrapper?, private val connectionOv
         if (i > 0 && before[i - 1].isLetterOrDigit()) return  // e.g. digits glued to the word
         val word = before.substring(i).trim('\'', '’', '-')
         if (word.isEmpty() || textExpander.isAbbreviation(word)) return
-        UserWords.submit { UserWords.learn(ctx, word) }
+        val prev = previousWord(before, i)
+        UserWords.submit {
+            UserWords.learn(ctx, word)
+            if (prev.isNotEmpty()) UserWords.learnBigram(ctx, prev, word)
+        }
     }
 
     private fun expandText(sep: String = "") {
@@ -858,7 +873,28 @@ class Keyboard(val ctx: Context, val ime: KeybWrapper?, private val connectionOv
             setSuggestions(emptyList())
         }
         suggestionPrefix = prefix
-        if (prefix.isEmpty() || (i > 0 && before[i - 1].isDigit())) return cancelSuggestions()
+        if (prefix.isEmpty()) {
+            val prev = previousWord(before, before.length)
+            if (prev.isEmpty()) return cancelSuggestions()
+            val request = ++suggestionRequest
+            suggestionTask?.cancel(false)
+            suggestionTask = UserWords.submit {
+                try {
+                    val nextWords = UserWords.predictNext(ctx, prev).map { Suggestion(it) }
+                    handler.post {
+                        if (request == suggestionRequest && suggestionsShown) {
+                            suggestionKnown = false
+                            suggestionReady = true
+                            setSuggestions(nextWords)
+                        }
+                    }
+                } catch (e: Exception) {
+                    Log.w("pKeyboard", "Next-word suggestions unavailable", e)
+                }
+            }
+            return
+        }
+        if (i > 0 && before[i - 1].isDigit()) return cancelSuggestions()
         if (suggestionReady) return
         val upper = prefix.length > 1 && prefix.all { !it.isLetter() || it.isUpperCase() }
         val capital = prefix[0].isUpperCase()
@@ -932,11 +968,19 @@ class Keyboard(val ctx: Context, val ime: KeybWrapper?, private val connectionOv
         if (s.emoji) return acceptEmoji()
         val word = s.text
         val ic = inputConnection ?: return
+        val prev = if (!privateField && Settings.bool(SETTING_LEARN_WORDS, true)) {
+            val before = ic.getTextBeforeCursor(64, 0)?.toString().orEmpty()
+            val end = (before.length - suggestionPrefix.length).coerceAtLeast(0)
+            previousWord(before, end)
+        } else ""
         ic.beginBatchEdit()
         if (suggestionPrefix.isNotEmpty()) ic.deleteSurroundingText(suggestionPrefix.length, 0)
         ic.commitText("$word ", 1)
         ic.endBatchEdit()
-        if (!privateField && Settings.bool(SETTING_LEARN_WORDS, true)) UserWords.submit { UserWords.learn(ctx, word) }
+        if (!privateField && Settings.bool(SETTING_LEARN_WORDS, true)) UserWords.submit {
+            UserWords.learn(ctx, word)
+            if (prev.isNotEmpty()) UserWords.learnBigram(ctx, prev, word)
+        }
         textExpander.clearUndo()
         setSuggestions(emptyList())
         scheduleAutoShift()
